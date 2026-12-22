@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0と1の換石パズル 〜ボクバナナのビット迷宮と情報偏差値〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="zo-hud">
+        <div class="zo-stat"><span>MOVES</span><strong id="hud-moves">0</strong></div>
+        <div class="zo-stat"><span>KEY</span><strong id="hud-key">0/3</strong></div>
+        <div class="zo-stat"><span>IDV偏差値</span><strong id="hud-idv">50</strong></div>
+        <div class="zo-tools">
+            <button type="button" class="zo-btn" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-audio" class="zo-btn" onclick="toggleAudio()">🔇 OFF</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="screen-title" class="screen active">
+            <div class="zo-box">
+                <div class="zo-sub">情報I・第3章 // 0/1 BLOCK PUZZLE &amp; LOGIC GATE LABYRINTH</div>
+                <h1>0と1の換石パズル 〜ボクバナナのビット迷宮と情報偏差値〜</h1>
+                <div class="hero-banner-wrap"><img src="./hero_banner.jpg" alt="0と1の換石パズル 看板イラスト" class="hero-banner-img"></div>
+                <p class="zo-lead">目の前の石ブロックを「0(空) ⇔ 1(石)」で反転して鍵をGET！複合論理回路や2の補数も攻略して情報偏差値(IDV)を高めよう！</p>
+                <div class="zo-mutter"><strong>ボクバナナ魔道士：</strong>「杖ふるだけで皮むけそうバナ…でも換石3連続クリアして情報偏差値80叩き出すバナ…」</div>
+                <div class="zo-actions">
+                    <button type="button" id="btn-start" class="zo-btn primary zo-pulse" onclick="startApp()">▶ ビット迷宮へ入る！</button>
+                    <button type="button" class="zo-btn" onclick="toraModal.open()">📘 虎の巻（図解）</button>
+                    <button type="button" class="zo-btn" onclick="startAtStage(4)">📝 共通テスト演習(6問)</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-play" class="screen">
+            <nav class="st-tabs" aria-label="迷宮ステージ">
+                <button type="button" class="st-tab active" data-st="1" onclick="switchStage(1)">1. 換石ビット迷宮</button>
+                <button type="button" class="st-tab" data-st="2" onclick="switchStage(2)">2. 複合論理回路</button>
+                <button type="button" class="st-tab" data-st="3" onclick="switchStage(3)">3. 補数＆シフト</button>
+                <button type="button" class="st-tab" data-st="4" onclick="switchStage(4)">4. 共テ演習(6問)</button>
+            </nav>
+
+            <!-- S1: 0⇔1換石ビット迷宮 -->
+            <div id="stage-1" class="stage-pane active">
+                <div class="zo-box">
+                    <div class="stage-head">
+                        <h2>🔮 S1：0⇔1 換石ビット迷宮（重み 8 / 4 / 2 / 1）</h2>
+                        <span class="st-badge" id="badge-s1">鍵 0/3</span>
+                    </div>
+                    <canvas id="maze-cv" width="560" height="150"></canvas>
+                    <div class="target-strip" id="s1-target">目標の10進数：<strong>13</strong>（現在値：<span id="s1-cur">0</span>）</div>
+                    <div class="bit-blocks" id="s1-bits"></div>
+                    <div class="zo-mutter mini" id="s1-msg">4つの石ブロックをクリックして「0⇔1」換石し、目標の10進数をピッタリ作ろうバナ！</div>
+                    <div class="stage-footer">
+                        <button type="button" class="zo-btn primary" onclick="switchStage(2)">次へ：S2 複合論理回路 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S2: 2025プレ模試型 複合論理回路 -->
+            <div id="stage-2" class="stage-pane">
+                <div class="zo-box">
+                    <div class="stage-head">
+                        <h2>⚡ S2：複合論理回路スイッチ（2025プレ共テ模試型）</h2>
+                        <span class="st-badge" id="badge-s2">未点灯</span>
+                    </div>
+                    <p class="zo-lead">「店が営業中（<code>A AND B</code>）かつ 空席あり（<code>NOT D</code>）」の条件が <strong>1（点灯）</strong> になるようスイッチを切り替えよう！</p>
+                    <div class="gate-switches">
+                        <button type="button" class="sw-btn" id="sw-a" onclick="toggleSw('A')">A（準備OK）= 0</button>
+                        <button type="button" class="sw-btn" id="sw-b" onclick="toggleSw('B')">B（スタッフ有）= 0</button>
+                        <button type="button" class="sw-btn" id="sw-d" onclick="toggleSw('D')">D（満席フラグ）= 1</button>
+                    </div>
+                    <div class="gate-out" id="gate-out">出力 Y = (A AND B) AND (NOT D) = <strong>0</strong>（まだ閉まってるバナ…）</div>
+                    <div class="stage-footer">
+                        <button type="button" class="zo-btn" onclick="switchStage(1)">◀ S1</button>
+                        <button type="button" class="zo-btn primary" onclick="switchStage(3)">次へ：S3 2の補数＆シフト ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S3: 2の補数 & ビットシフト -->
+            <div id="stage-3" class="stage-pane">
+                <div class="zo-box">
+                    <div class="stage-head">
+                        <h2>↔ S3：2の補数（負の数） ＆ ビットシフト</h2>
+                        <span class="st-badge" id="badge-s3">未クリア</span>
+                    </div>
+                    <div class="comp-box">
+                        <div>元の数（+5）：<code>0000 0101</code> → 全ビット反転：<code>1111 1010</code> → <strong>+1</strong>：<code>1111 1011</code>（-5）</div>
+                    </div>
+                    <div id="s3-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="zo-btn" onclick="switchStage(2)">◀ S2</button>
+                        <button type="button" class="zo-btn primary" onclick="switchStage(4)">次へ：S4 共テ演習(6問) ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S4: 共通テスト演習(6問) -->
+            <div id="stage-4" class="stage-pane">
+                <div class="zo-box">
+                    <div class="stage-head">
+                        <h2>📝 S4：共通テスト実戦演習（全6問・図解＆絞込ガイド）</h2>
+                        <span class="st-badge" id="badge-s4">0 / 6 問</span>
+                    </div>
+                    <p class="zo-lead">全6問すべて中立SVG図解付き・<code>💡 絞込ガイド</code>対応！右下の「忍術公式 → 01 2進数 / ∧ 論理回路」も使えるよ。</p>
+                    <div id="quiz-list"></div>
+                    <div class="zo-actions" style="margin-top:12px;">
+                        <button type="button" id="btn-finish-game" class="zo-btn primary" onclick="showClear()">🏆 情報偏差値＆あいことば</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-clear" class="screen">
+            <div class="zo-box">
+                <h2>🏆 LABYRINTH CLEAR!! 情報偏差値(IDV)判定！</h2>
+                <div class="hero-banner-wrap clear-banner"><img src="./hero_banner.jpg" alt="0と1の換石パズル クリア記念バナー" class="hero-banner-img"></div>
+                <div class="clear-stats">
+                    <div class="c-stat"><span>情報偏差値 IDV</span><strong id="clear-idv">50</strong></div>
+                    <div class="c-stat"><span>換石キー</span><strong id="clear-key">0/3</strong></div>
+                    <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
+                </div>
+                <div class="zo-mutter"><strong>ボクバナナ魔道士：</strong>「出口扉ひらいたバナ…魔道士の帽子ぬいで房のまま14時間爆睡するバナ…」</div>
+                <div id="passcode-slot"></div>
+                <div class="zo-actions" style="margin-top:12px;">
+                    <button type="button" class="zo-btn primary" onclick="switchStage(4); showScreen('screen-play');">📝 演習を見直す</button>
+                    <button type="button" class="zo-btn" onclick="restartApp()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>window.LEGO_ENHANCE_CFG = {"bgmTheme":"puzzle","guides":{"stage-1":{"text":"4つの石ブロック（8・4・2・1）をクリックして換石し、目標の10進数を3連続で作ろう！","target":"#s1-bits"},"stage-2":{"text":"A=1, B=1, D=0 にすると「営業中かつ空席あり」のランプが点灯するよ！","target":"#sw-a"},"stage-3":{"text":"2の補数（反転して+1）と左1ビットシフト（×2）の問題に答えよう！","target":"#s3-checks"},"stage-4":{"text":"図解付き6問に挑戦！右下の「忍術公式 → ∧ 論理回路」で即検算できるよ！","target":"#quiz-list"}}};</script>
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./lego-ninjutsu.js"></script>
+    <script src="./main.js"></script>
+    <script src="./lego-review.js"></script>
+</body>
+</html>
