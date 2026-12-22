@@ -6,7 +6,10 @@ const WEIGHTS = [8, 4, 2, 1];
 const TARGETS = [13, 10, 6];
 let tIdx = 0, bits = [0, 0, 0, 0], moves = 0, keys = 0;
 let sw = { A: 0, B: 0, D: 1 };
+const triedTruth = new Set(['001']);
 const s3Ok = { 1: false, 2: false };
+let compTarget = 5, compStep = 0;
+let shiftVal = 3;
 const clearedStages = { 1: false, 2: false, 3: false, 4: false };
 
 function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id)?.classList.add('active'); }
@@ -69,6 +72,23 @@ function renderBits() {
             ? `目標の10進数：<strong>${tgt}</strong>（現在値：<span>${cur}</span>）`
             : `🏆 全3つの換石キーをGETして出口扉が開いたバナ！`;
     }
+    const exEl = document.getElementById('s1-expr');
+    if (exEl) {
+        const terms = bits.map((b, i) => `<span class="expr-term ${b ? 'on' : ''}">${WEIGHTS[i]}×${b}</span>`).join(' + ');
+        let hint = '🎉 全ステージ解放済み！S2の論理回路へ進もうバナ！';
+        if (tgt !== null) {
+            const diff = tgt - cur;
+            if (diff > 0) {
+                const suggest = WEIGHTS.find(w => w <= diff && bits[WEIGHTS.indexOf(w)] === 0);
+                hint = `あと <strong>+${diff}</strong> 足りないバナ！${suggest ? `（まず重み ${suggest} を1にしてみよう）` : '（組み合わせを調整しよう）'}`;
+            } else if (diff < 0) {
+                hint = `<strong>${Math.abs(diff)}</strong> 大きいバナ！余計な1を0へ戻そう！`;
+            } else {
+                hint = '✨ ピッタリ一致！';
+            }
+        }
+        exEl.innerHTML = `<div class="expr-eq">${terms} = <strong>${cur}</strong></div><div class="expr-hint">${hint}</div>`;
+    }
     const wrap = document.getElementById('s1-bits'); if (!wrap) return;
     wrap.innerHTML = bits.map((b, i) => `<button type="button" class="bit-btn ${b ? 'on' : ''}" onclick="flipBit(${i})"><span>重み ${WEIGHTS[i]}</span><strong>${b}</strong></button>`).join('');
 }
@@ -105,7 +125,52 @@ function renderGate() {
         el.textContent = `${k}（${lbl}）= ${sw[k]}`;
         el.classList.toggle('on', sw[k] === 1);
     });
-    const y = (sw.A && sw.B && !sw.D) ? 1 : 0;
+    const ab = (sw.A && sw.B) ? 1 : 0;
+    const nd = sw.D ? 0 : 1;
+    const y = (ab && nd) ? 1 : 0;
+    triedTruth.add(`${sw.A}${sw.B}${sw.D}`);
+
+    const cSvg = document.getElementById('s2-circuit-svg');
+    if (cSvg) {
+        const wCol = (v) => v ? '#FACC15' : '#475569';
+        const nFill = (v) => v ? '#854D0E' : '#1E293B';
+        cSvg.innerHTML = `<svg viewBox="0 0 460 148" width="100%" style="max-width:460px;display:block;margin:0 auto;">
+            <line x1="68" y1="30" x2="152" y2="30" stroke="${wCol(sw.A)}" stroke-width="${sw.A ? 4 : 2.5}"/>
+            <line x1="68" y1="68" x2="152" y2="68" stroke="${wCol(sw.B)}" stroke-width="${sw.B ? 4 : 2.5}"/>
+            <line x1="68" y1="112" x2="152" y2="112" stroke="${wCol(sw.D)}" stroke-width="${sw.D ? 4 : 2.5}"/>
+            <line x1="226" y1="49" x2="294" y2="66" stroke="${wCol(ab)}" stroke-width="${ab ? 4 : 2.5}"/>
+            <line x1="226" y1="112" x2="294" y2="90" stroke="${wCol(nd)}" stroke-width="${nd ? 4 : 2.5}"/>
+            <line x1="366" y1="78" x2="404" y2="78" stroke="${wCol(y)}" stroke-width="${y ? 5 : 2.5}"/>
+            <rect x="12" y="16" width="56" height="28" rx="6" fill="${nFill(sw.A)}" stroke="${wCol(sw.A)}" stroke-width="2"/><text x="40" y="34" fill="#FFF" font-size="11" font-family="Consolas" text-anchor="middle">A=${sw.A}</text>
+            <rect x="12" y="54" width="56" height="28" rx="6" fill="${nFill(sw.B)}" stroke="${wCol(sw.B)}" stroke-width="2"/><text x="40" y="72" fill="#FFF" font-size="11" font-family="Consolas" text-anchor="middle">B=${sw.B}</text>
+            <rect x="12" y="98" width="56" height="28" rx="6" fill="${nFill(sw.D)}" stroke="${wCol(sw.D)}" stroke-width="2"/><text x="40" y="116" fill="#FFF" font-size="11" font-family="Consolas" text-anchor="middle">D=${sw.D}</text>
+            <rect x="152" y="22" width="74" height="54" rx="10" fill="${nFill(ab)}" stroke="${wCol(ab)}" stroke-width="2.5"/><text x="189" y="45" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">AND</text><text x="189" y="62" fill="#FFF" font-size="10" font-family="Consolas" text-anchor="middle">出力:${ab}</text>
+            <rect x="152" y="92" width="74" height="40" rx="10" fill="${nFill(nd)}" stroke="${wCol(nd)}" stroke-width="2.5"/><text x="189" y="110" fill="#7DD3FC" font-size="11" font-weight="bold" text-anchor="middle">NOT D</text><text x="189" y="124" fill="#FFF" font-size="10" font-family="Consolas" text-anchor="middle">出力:${nd}</text>
+            <rect x="294" y="52" width="72" height="52" rx="10" fill="${nFill(y)}" stroke="${wCol(y)}" stroke-width="2.5"/><text x="330" y="74" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">AND</text><text x="330" y="91" fill="#FFF" font-size="10" font-family="Consolas" text-anchor="middle">最終:${y}</text>
+            <circle cx="426" cy="78" r="21" fill="${y ? '#FACC15' : '#1E293B'}" stroke="${y ? '#FEF08A' : '#475569'}" stroke-width="3"/><text x="426" y="83" fill="${y ? '#0F172A' : '#94A3B8'}" font-size="13" font-weight="bold" font-family="Consolas" text-anchor="middle">Y=${y}</text>
+        </svg>`;
+    }
+
+    const tTbl = document.getElementById('s2-truth-tbl');
+    if (tTbl) {
+        let rows = '<thead><tr><th>A</th><th>B</th><th>D</th><th>A AND B</th><th>NOT D</th><th>出力 Y</th></tr></thead><tbody>';
+        for (let a = 0; a <= 1; a++) {
+            for (let b = 0; b <= 1; b++) {
+                for (let d = 0; d <= 1; d++) {
+                    const key = `${a}${b}${d}`;
+                    const cab = (a && b) ? 1 : 0;
+                    const cnd = d ? 0 : 1;
+                    const cy = (cab && cnd) ? 1 : 0;
+                    const curCls = (a === sw.A && b === sw.B && d === sw.D) ? 'is-cur' : '';
+                    const trCls = triedTruth.has(key) ? 'is-tried' : '';
+                    rows += `<tr class="${curCls} ${trCls} ${cy ? 'is-y1' : ''}"><td>${a}</td><td>${b}</td><td>${d}</td><td>${cab}</td><td>${cnd}</td><td><strong>${cy}</strong></td></tr>`;
+                }
+            }
+        }
+        rows += '</tbody>';
+        tTbl.innerHTML = rows;
+    }
+
     const out = document.getElementById('gate-out');
     if (out) {
         out.classList.toggle('lit', y === 1);
@@ -122,26 +187,76 @@ function renderGate() {
     }
 }
 
+function setCompTarget(n) { compTarget = n; compStep = 0; sound.playClick(); renderCompLab(); }
+function advanceCompStep(st) { compStep = st; sound.playClick(); renderCompLab(); }
+function renderCompLab() {
+    const el = document.getElementById('s3-comp-lab'); if (!el) return;
+    const pos = compTarget.toString(2).padStart(8, '0');
+    const inv = (255 - compTarget).toString(2).padStart(8, '0');
+    const neg = (256 - compTarget).toString(2).padStart(8, '0');
+    const shown = compStep === 0 ? pos : (compStep === 1 ? inv : neg);
+    const label = compStep === 0 ? `元の数 +${compTarget}` : (compStep === 1 ? '① 全ビット反転（1の補数）' : `② +1 完了！（2の補数 = -${compTarget}）`);
+    el.innerHTML = `<div class="lab-mini-title">🧪 2の補数・手作り工房</div>
+        <div class="lab-pills">${[5, 6, 10].map(v => `<button type="button" class="lab-pill ${compTarget === v ? 'on' : ''}" onclick="setCompTarget(${v})">+${v}</button>`).join('')}</div>
+        <div class="lab-code-big">${shown.slice(0, 4)} ${shown.slice(4)}</div>
+        <div class="lab-note">${label}</div>
+        <div class="lab-pills">
+            <button type="button" class="lab-act-btn ${compStep >= 1 ? 'done' : ''}" onclick="advanceCompStep(1)">① 全反転</button>
+            <button type="button" class="lab-act-btn ${compStep >= 2 ? 'done' : ''}" onclick="advanceCompStep(2)">② +1する</button>
+            <button type="button" class="lab-act-btn ghost" onclick="advanceCompStep(0)">戻す</button>
+        </div>`;
+}
+function doShift(dir) {
+    if (dir === 'L' && shiftVal <= 63) shiftVal = shiftVal * 2;
+    else if (dir === 'R' && shiftVal >= 1) shiftVal = Math.floor(shiftVal / 2);
+    sound.playClick(); renderShiftLab();
+}
+function resetShift() { shiftVal = 3; sound.playClick(); renderShiftLab(); }
+function renderShiftLab() {
+    const el = document.getElementById('s3-shift-lab'); if (!el) return;
+    const b = shiftVal.toString(2).padStart(8, '0');
+    el.innerHTML = `<div class="lab-mini-title">↔ ビットシフト体感マシン</div>
+        <div class="lab-code-big">${b.slice(0, 4)} ${b.slice(4)}</div>
+        <div class="lab-note">10進数：<strong>${shiftVal}</strong>（左で×2・右で÷2切捨て）</div>
+        <div class="lab-pills">
+            <button type="button" class="lab-act-btn" onclick="doShift('L')">≪ 左1bit (×2)</button>
+            <button type="button" class="lab-act-btn" onclick="doShift('R')">≫ 右1bit (÷2)</button>
+            <button type="button" class="lab-act-btn ghost" onclick="resetShift()">3へ戻す</button>
+        </div>`;
+}
+
 function renderS3() {
+    renderCompLab();
+    renderShiftLab();
     const w = document.getElementById('s3-checks'); if (!w) return;
     w.innerHTML = `
-        <div class="chk-card ${s3Ok[1] ? 'ok' : ''}"><strong>問1：</strong>2進数で負の数を表す「2の補数」の作り方は？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(1,true,this)">全ビット反転して+1</button><button type="button" class="opt-btn" onclick="chkS3(1,false,this)">先頭を消して-1</button></div></div>
-        <div class="chk-card ${s3Ok[2] ? 'ok' : ''}"><strong>問2：</strong>符号なし2進数を左に1ビットシフトすると値は？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(2,true,this)">2倍になる</button><button type="button" class="opt-btn" onclick="chkS3(2,false,this)">半分になる</button></div></div>`;
+        <div class="chk-card ${s3Ok[1] ? 'ok' : ''}" id="chk-s3-1"><strong>問1：</strong>2進数で負の数を表す「2の補数」の作り方は？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(1,true,this)">全ビット反転して+1</button><button type="button" class="opt-btn" onclick="chkS3(1,false,this)">先頭を消して-1</button></div>
+            <div class="chk-fb" id="chk-s3-fb-1"></div></div>
+        <div class="chk-card ${s3Ok[2] ? 'ok' : ''}" id="chk-s3-2"><strong>問2：</strong>符号なし2進数を左に1ビットシフトすると値は？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(2,true,this)">2倍になる</button><button type="button" class="opt-btn" onclick="chkS3(2,false,this)">半分になる</button></div>
+            <div class="chk-fb" id="chk-s3-fb-2"></div></div>`;
 }
 function chkS3(id, ok, btn) {
+    const card = document.getElementById(`chk-s3-${id}`);
+    card?.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
     btn.classList.add(ok ? 'correct' : 'wrong');
-    if (ok) { sound.playSuccess(); s3Ok[id] = true; if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    const fb = document.getElementById(`chk-s3-fb-${id}`);
+    const msgs = {
+        1: ok ? '⭕ 正解！上の「①全反転 → ②+1」のとおり、0101→1010→1011で負数になるよ！' : '❌ 惜しい！反転しただけだと1の補数。最後に「+1」するのが2の補数の鉄則！',
+        2: ok ? '⭕ 正解！全桁が左に1つずれて重みが2倍になるから値も2倍になるよ（右シフトは÷2）！' : '❌ 逆だよ！半分になるのは「右」に1ビットシフトしたときだよ。'
+    };
+    if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
+    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
 const toraModal = LegoUI.createToraModal({
     modalId: 'modal-tora', title: '📘 虎の巻：2進数・論理回路・2の補数', soundEngine: sound,
     tabs: [
-        { label: '1. 重み', html: '<p>2進数4bitの重みは <code>8 | 4 | 2 | 1</code>。1が立っている桁の重みを足すだけ！</p>' },
-        { label: '2. 論理ゲート', html: '<p><code>AND</code>=両方1なら1 / <code>OR</code>=どちらか1なら1 / <code>XOR</code>=異なれば1 / <code>NOT</code>=反転。</p>' },
-        { label: '3. 補数＆シフト', html: '<p>2の補数＝全ビット反転＋1。左1bitシフト＝×2、右1bitシフト＝÷2（切り捨て）。</p>' },
+        { label: '1. 重み＆16進', html: '<p>2進数4bitの重みは右から <code>1, 2, 4, 8</code>。1が立つ桁だけ足す！</p><table class="tora-tbl"><thead><tr><th>2進(4bit)</th><th>10進</th><th>16進</th></tr></thead><tbody><tr><td><code>1010</code></td><td>10</td><td><strong>A</strong></td></tr><tr><td><code>1011</code></td><td>11</td><td><strong>B</strong></td></tr><tr><td><code>1100</code></td><td>12</td><td><strong>C</strong></td></tr><tr><td><code>1101</code></td><td>13</td><td><strong>D</strong></td></tr><tr><td><code>1110</code></td><td>14</td><td><strong>E</strong></td></tr><tr><td><code>1111</code></td><td>15</td><td><strong>F</strong></td></tr></tbody></table>' },
+        { label: '2. 論理ゲート', html: '<table class="tora-tbl"><thead><tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>XOR</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>0</strong></td></tr></tbody></table><p><strong>NOT</strong> は 0↔1 を反転！XORは「同じなら0・異なれば1」。</p>' },
+        { label: '3. 補数＆シフト', html: '<p><strong>2の補数</strong>：<code>元 → 全ビット反転 → +1</code>（+5の<code>00000101</code>は <code>11111011</code>）。</p><p><strong>ビットシフト</strong>：左1bit(<code>&lt;&lt;1</code>)＝<strong>×2</strong>、右1bit(<code>&gt;&gt;1</code>)＝<strong>÷2（切り捨て）</strong>。</p>' },
     ]
 });
 
@@ -150,7 +265,7 @@ const quizDataRaw = [
     {
         title: 'Q1. 2進数から10進数への変換',
         text: '図の2進数 <code>1011</code> を10進数で表した値はどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="32" fill="#FEF08A" font-size="14" font-family="Consolas" text-anchor="middle">重み(8|4|2|1) ： 1 0 1 1</text></svg>',
+        svg: '<svg viewBox="0 0 380 86" width="100%" style="max-width:380px;"><rect x="34" y="10" width="72" height="24" rx="5" fill="#1E3A8A" stroke="#38BDF8"/><rect x="114" y="10" width="72" height="24" rx="5" fill="#1E3A8A" stroke="#38BDF8"/><rect x="194" y="10" width="72" height="24" rx="5" fill="#1E3A8A" stroke="#38BDF8"/><rect x="274" y="10" width="72" height="24" rx="5" fill="#1E3A8A" stroke="#38BDF8"/><text x="70" y="26" fill="#BAE6FD" font-size="11" font-family="Consolas" text-anchor="middle">重み 8</text><text x="150" y="26" fill="#BAE6FD" font-size="11" font-family="Consolas" text-anchor="middle">重み 4</text><text x="230" y="26" fill="#BAE6FD" font-size="11" font-family="Consolas" text-anchor="middle">重み 2</text><text x="310" y="26" fill="#BAE6FD" font-size="11" font-family="Consolas" text-anchor="middle">重み 1</text><rect x="34" y="42" width="72" height="32" rx="6" fill="#854D0E" stroke="#FACC15" stroke-width="2"/><rect x="114" y="42" width="72" height="32" rx="6" fill="#1E293B" stroke="#475569" stroke-width="2"/><rect x="194" y="42" width="72" height="32" rx="6" fill="#854D0E" stroke="#FACC15" stroke-width="2"/><rect x="274" y="42" width="72" height="32" rx="6" fill="#854D0E" stroke="#FACC15" stroke-width="2"/><text x="70" y="64" fill="#FEF08A" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">1</text><text x="150" y="64" fill="#94A3B8" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">0</text><text x="230" y="64" fill="#FEF08A" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">1</text><text x="310" y="64" fill="#FEF08A" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">1</text></svg>',
         opts: ['9', '11', '13', '14'],
         ans: 1, exp: '8 + 0 + 2 + 1 = 11 です。右下の「忍術公式 → 01 2進数」でも即検算できます。',
         elimReasons: { '9': '8+1であり、重み2のビットを見落としています。', '13': '8+4+1であり、重み4と2を取り違えています。', '14': '8+4+2であり、重み1のビットがずれています。' }
@@ -158,7 +273,7 @@ const quizDataRaw = [
     {
         title: 'Q2. 基本論理ゲートの真理値',
         text: '図のように入力が <code>A=1, B=1</code> のとき、出力が <code>0</code> になるゲートはどれか。',
-        svg: '<svg viewBox="0 0 380 52" width="100%" style="max-width:380px;"><text x="190" y="30" fill="#93C5FD" font-size="13" font-family="Consolas" text-anchor="middle">A = 1, B = 1  →  出力 [ 0 ]</text></svg>',
+        svg: '<svg viewBox="0 0 380 86" width="100%" style="max-width:380px;"><line x1="78" y1="28" x2="148" y2="36" stroke="#FACC15" stroke-width="2.5"/><line x1="78" y1="60" x2="148" y2="52" stroke="#FACC15" stroke-width="2.5"/><line x1="234" y1="44" x2="294" y2="44" stroke="#94A3B8" stroke-width="2.5"/><rect x="24" y="14" width="56" height="26" rx="5" fill="#854D0E" stroke="#FACC15"/><text x="52" y="31" fill="#FEF08A" font-size="11" font-family="Consolas" text-anchor="middle">A = 1</text><rect x="24" y="46" width="56" height="26" rx="5" fill="#854D0E" stroke="#FACC15"/><text x="52" y="63" fill="#FEF08A" font-size="11" font-family="Consolas" text-anchor="middle">B = 1</text><rect x="148" y="18" width="86" height="52" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5"/><text x="191" y="48" fill="#7DD3FC" font-size="14" font-weight="bold" text-anchor="middle">？ ゲート</text><circle cx="318" cy="44" r="22" fill="#0F172A" stroke="#FB7185" stroke-width="2.5"/><text x="318" y="49" fill="#FDA4AF" font-size="13" font-weight="bold" font-family="Consolas" text-anchor="middle">OUT=0</text></svg>',
         opts: ['AND ゲート', 'OR ゲート', 'XOR ゲート', 'BUF ゲート'],
         ans: 2, exp: 'XOR（排他的論理和）は「2つの入力が異なれば1、同じなら0」を出力します。',
         elimReasons: { 'AND ゲート': '両方1のときANDは1を出力します。', 'OR ゲート': 'どちらか1のときORは1を出力します。', 'BUF ゲート': '入力をそのまま通すため1になります。' }
@@ -166,7 +281,7 @@ const quizDataRaw = [
     {
         title: 'Q3. 複合論理回路の判定（2025プレ共テ模試型）',
         text: '図のように <code>A=営業準備</code>、<code>B=店員あり</code>、<code>D=満席</code>（空席なら0）のとき、入店OKを表す式はどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="30" fill="#FEF08A" font-size="11" font-family="Consolas" text-anchor="middle">営業中 = A AND B ／ 空席あり = NOT D</text></svg>',
+        svg: '<svg viewBox="0 0 400 96" width="100%" style="max-width:400px;"><line x1="76" y1="22" x2="146" y2="26" stroke="#38BDF8" stroke-width="2"/><line x1="76" y1="48" x2="146" y2="42" stroke="#38BDF8" stroke-width="2"/><line x1="76" y1="76" x2="146" y2="76" stroke="#FB7185" stroke-width="2"/><line x1="224" y1="34" x2="278" y2="44" stroke="#FACC15" stroke-width="2"/><line x1="224" y1="76" x2="278" y2="62" stroke="#FACC15" stroke-width="2"/><line x1="336" y1="53" x2="362" y2="53" stroke="#34D399" stroke-width="2.5"/><rect x="10" y="10" width="66" height="22" rx="4" fill="#0F172A" stroke="#38BDF8"/><text x="43" y="25" fill="#E0F2FE" font-size="9.5" text-anchor="middle">A 営業準備</text><rect x="10" y="37" width="66" height="22" rx="4" fill="#0F172A" stroke="#38BDF8"/><text x="43" y="52" fill="#E0F2FE" font-size="9.5" text-anchor="middle">B 店員あり</text><rect x="10" y="65" width="66" height="22" rx="4" fill="#0F172A" stroke="#FB7185"/><text x="43" y="80" fill="#FFE4E6" font-size="9.5" text-anchor="middle">D 満席=1</text><rect x="146" y="16" width="78" height="36" rx="7" fill="#1E293B" stroke="#38BDF8"/><text x="185" y="38" fill="#FEF08A" font-size="10" font-weight="bold" text-anchor="middle">営業中?</text><rect x="146" y="60" width="78" height="30" rx="7" fill="#1E293B" stroke="#FB7185"/><text x="185" y="79" fill="#FDA4AF" font-size="10" font-weight="bold" text-anchor="middle">空席あり?</text><rect x="278" y="32" width="58" height="42" rx="8" fill="#1E293B" stroke="#FACC15"/><text x="307" y="57" fill="#FEF08A" font-size="10.5" font-weight="bold" text-anchor="middle">結合</text><text x="378" y="57" fill="#6EE7B7" font-size="11" font-weight="bold" text-anchor="middle">OK</text></svg>',
         opts: ['(A OR B) AND D', 'A AND B AND (NOT D)', 'A AND (NOT B) AND D', '(NOT A) OR (NOT B)'],
         ans: 1, exp: '営業中（A AND B）かつ空席あり（NOT D）の両方を満たすとき入店OKになります。',
         elimReasons: { '(A OR B) AND D': '満席(D=1)のときに入店OKになってしまいます。', 'A AND (NOT B) AND D': '店員不在かつ満席という逆の条件です。', '(NOT A) OR (NOT B)': '準備未完了または店員不在の条件です。' }
@@ -174,7 +289,7 @@ const quizDataRaw = [
     {
         title: 'Q4. 2の補数による負の数表現',
         text: '図の8ビット2進数 <code>00000101</code> (+5) の2の補数（-5）はどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><text x="190" y="30" fill="#FDBA74" font-size="12" font-family="Consolas" text-anchor="middle">00000101 → 反転 → +1</text></svg>',
+        svg: '<svg viewBox="0 0 380 78" width="100%" style="max-width:380px;"><rect x="16" y="20" width="112" height="38" rx="7" fill="#1E293B" stroke="#FDBA74" stroke-width="2"/><text x="72" y="35" fill="#FDBA74" font-size="9.5" text-anchor="middle">元の数 (+5)</text><text x="72" y="50" fill="#FFF" font-size="11" font-family="Consolas" text-anchor="middle">0000 0101</text><text x="142" y="43" fill="#FACC15" font-size="13" text-anchor="middle">→</text><rect x="156" y="20" width="90" height="38" rx="7" fill="#312E81" stroke="#A78BFA" stroke-width="2"/><text x="201" y="43" fill="#EDE9FE" font-size="10.5" font-weight="bold" text-anchor="middle">手順1：？</text><text x="260" y="43" fill="#FACC15" font-size="13" text-anchor="middle">→</text><rect x="274" y="20" width="90" height="38" rx="7" fill="#7C2D12" stroke="#FB923C" stroke-width="2"/><text x="319" y="43" fill="#FFEDD5" font-size="10.5" font-weight="bold" text-anchor="middle">手順2：？</text></svg>',
         opts: ['11111010', '11111011', '10000101', '00001010'],
         ans: 1, exp: '全ビット反転すると 11111010（1の補数）、さらに +1 すると 11111011（2の補数）になります。',
         elimReasons: { '11111010': '反転しただけの1の補数で、+1が抜けています。', '10000101': '最上位ビットを変えただけの符号付き絶対値表現です。', '00001010': '左に1ビットシフトした +10 です。' }
@@ -182,7 +297,7 @@ const quizDataRaw = [
     {
         title: 'Q5. 左ビットシフトの計算',
         text: '図のように <code>0011</code>（10進の3）を左へ2ビットシフトすると10進数でいくつになるか。',
-        svg: '<svg viewBox="0 0 380 52" width="100%" style="max-width:380px;"><text x="190" y="30" fill="#6EE7B7" font-size="13" font-family="Consolas" text-anchor="middle">0011 (3)  ≪ 2  →  1100</text></svg>',
+        svg: '<svg viewBox="0 0 380 76" width="100%" style="max-width:380px;"><text x="90" y="22" fill="#BAE6FD" font-size="10" text-anchor="middle">シフト前（10進: 3）</text><rect x="26" y="28" width="128" height="32" rx="6" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/><text x="90" y="49" fill="#FEF08A" font-size="15" font-family="Consolas" text-anchor="middle">0 0 1 1</text><text x="190" y="48" fill="#6EE7B7" font-size="11" font-weight="bold" text-anchor="middle">左2bit ≪</text><text x="290" y="22" fill="#6EE7B7" font-size="10" text-anchor="middle">シフト後（10進: ?）</text><rect x="226" y="28" width="128" height="32" rx="6" fill="#064E3B" stroke="#34D399" stroke-width="2"/><text x="290" y="49" fill="#ECFDF5" font-size="15" font-family="Consolas" text-anchor="middle">1 1 0 0</text></svg>',
         opts: ['6', '9', '12', '15'],
         ans: 2, exp: '左へ1bitで2倍、2bitで4倍になります。3 × 4 = 12（1100）です。',
         elimReasons: { '6': '左へ1ビットシフトした2倍の値です。', '9': '2の2乗は4倍であり、3倍ではありません。', '15': '1111（8+4+2+1）の値です。' }
@@ -190,7 +305,7 @@ const quizDataRaw = [
     {
         title: 'Q6. 4ビットと16進数の対応',
         text: '図の2進数 <code>1110</code> を16進数1桁で表したものはどれか。',
-        svg: '<svg viewBox="0 0 380 52" width="100%" style="max-width:380px;"><text x="190" y="30" fill="#C4B5FD" font-size="13" font-family="Consolas" text-anchor="middle">1110 = 14 → 16進 [ ? ]</text></svg>',
+        svg: '<svg viewBox="0 0 380 74" width="100%" style="max-width:380px;"><rect x="24" y="16" width="128" height="42" rx="8" fill="#1E293B" stroke="#C4B5FD" stroke-width="2"/><text x="88" y="32" fill="#C4B5FD" font-size="9.5" text-anchor="middle">2進数 (8|4|2|1)</text><text x="88" y="49" fill="#FFF" font-size="14" font-family="Consolas" text-anchor="middle">1 1 1 0</text><text x="190" y="42" fill="#FACC15" font-size="13" text-anchor="middle">＝ 14 ＝</text><rect x="234" y="16" width="122" height="42" rx="8" fill="#3B0764" stroke="#E879F9" stroke-width="2"/><text x="295" y="32" fill="#F5D0FE" font-size="9.5" text-anchor="middle">16進数 (0〜9, A〜F)</text><text x="295" y="50" fill="#FEF08A" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">[ ? ]</text></svg>',
         opts: ['B', 'C', 'E', 'F'],
         ans: 2, exp: '10進数の10=A, 11=B, 12=C, 13=D, 14=E, 15=F です。',
         elimReasons: { 'B': 'Bは10進数の11（1011）です。', 'C': 'Cは10進数の12（1100）です。', 'F': 'Fは10進数の15（1111）です。' }
@@ -229,13 +344,26 @@ function answerQuiz(qi, oi, btn) {
     btn.classList.add(oi === q.ans ? 'correct' : 'wrong');
     if (oi === q.ans) sound.playSuccess(); else sound.playAlert();
     const expEl = document.getElementById(`qexp-${qi}`);
-    if (expEl) { expEl.innerHTML = `${oi === q.ans ? '✅ <strong>正解バナ！</strong>' : '❌ <strong>不正解バナ！</strong>'} ${q.exp}`; expEl.classList.add('show'); }
+    if (expEl) {
+        const anatId = `qanat-${qi}`;
+        const rows = q.opts.map((o) => {
+            const isOk = o === q.opts[q.ans];
+            const reason = isOk ? q.exp : ((q.elimReasons && q.elimReasons[o]) || '条件と合わないため除外できます。');
+            return `<div class="anat-row ${isOk ? 'ok' : 'ng'}"><strong>${isOk ? '⭕ 正解' : '❌ ×'}「${o}」</strong><span>${reason}</span></div>`;
+        }).join('');
+        expEl.innerHTML = `${oi === q.ans ? '✅ <strong>正解バナ！</strong>' : '❌ <strong>不正解バナ！</strong>'} ${q.exp}<div class="anat-wrap"><button type="button" class="btn-anat-all" onclick="toggleAnat(${qi})">📋 全4選択肢の○×解剖を見る</button><div class="anat-all-box" id="${anatId}">${rows}</div></div>`;
+        expEl.classList.add('show');
+    }
     const answered = Object.keys(quizAnswers).length;
     const correct = Object.keys(quizAnswers).filter(k => quizAnswers[k] === quizData[k].ans).length;
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
     updateHud();
+}
+function toggleAnat(qi) {
+    document.getElementById(`qanat-${qi}`)?.classList.toggle('show');
+    sound.playClick();
 }
 function showClear() {
     sound.playFanfare(); showScreen('screen-clear');
