@@ -5,6 +5,8 @@ const sound = new LegoSoundEngine();
 const WEIGHTS = [8, 4, 2, 1];
 const TARGETS = [13, 10, 6];
 let tIdx = 0, bits = [0, 0, 0, 0], moves = 0, keys = 0;
+let randModeBits = 0, randTargetVal = null;
+let quadBits = [0, 0, 0, 0, 0, 1, 0, 1];
 let sw = { A: 0, B: 0, D: 1 };
 const triedTruth = new Set(['001']);
 const s3Ok = { 1: false, 2: false };
@@ -63,23 +65,41 @@ function drawMaze() {
     ctx.fillText(keys === 3 ? '🚪 OPEN!' : '🔑 LOCK', 494, 80);
 }
 
+function activeWeights() {
+    return randModeBits === 8 ? [128, 64, 32, 16, 8, 4, 2, 1] : WEIGHTS;
+}
+function startRandomBit(nBits) {
+    sound.playClick();
+    randModeBits = nBits;
+    if (nBits === 8) {
+        bits = [0, 0, 0, 0, 0, 0, 0, 0];
+        randTargetVal = 16 + Math.floor(Math.random() * 240);
+    } else {
+        bits = [0, 0, 0, 0];
+        randTargetVal = 1 + Math.floor(Math.random() * 15);
+    }
+    const msgEl = document.getElementById('s1-msg');
+    if (msgEl) msgEl.textContent = `🔀 ランダムおかわり(${nBits}bit)！目標の ${randTargetVal} を作ろうバナ！`;
+    renderBits(); drawMaze();
+}
 function renderBits() {
-    const cur = bits.reduce((a, b, i) => a + b * WEIGHTS[i], 0);
-    const tgt = TARGETS[tIdx] ?? null;
+    const ws = activeWeights();
+    const cur = bits.reduce((a, b, i) => a + b * (ws[i] || 0), 0);
+    const tgt = randTargetVal !== null ? randTargetVal : (TARGETS[tIdx] ?? null);
     const tEl = document.getElementById('s1-target');
     if (tEl) {
         tEl.innerHTML = tgt !== null
-            ? `目標の10進数：<strong>${tgt}</strong>（現在値：<span>${cur}</span>）`
+            ? `目標の10進数${randTargetVal !== null ? `(${randModeBits}bit)` : ''}：<strong>${tgt}</strong>（現在値：<span>${cur}</span>）`
             : `🏆 全3つの換石キーをGETして出口扉が開いたバナ！`;
     }
     const exEl = document.getElementById('s1-expr');
     if (exEl) {
-        const terms = bits.map((b, i) => `<span class="expr-term ${b ? 'on' : ''}">${WEIGHTS[i]}×${b}</span>`).join(' + ');
-        let hint = '🎉 全ステージ解放済み！S2の論理回路へ進もうバナ！';
+        const terms = bits.map((b, i) => `<span class="expr-term ${b ? 'on' : ''}">${ws[i]}×${b}</span>`).join(' + ');
+        let hint = '🎉 全ステージ解放済み！下のランダムおかわりかS2へ進もうバナ！';
         if (tgt !== null) {
             const diff = tgt - cur;
             if (diff > 0) {
-                const suggest = WEIGHTS.find(w => w <= diff && bits[WEIGHTS.indexOf(w)] === 0);
+                const suggest = ws.find((w, idx) => w <= diff && bits[idx] === 0);
                 hint = `あと <strong>+${diff}</strong> 足りないバナ！${suggest ? `（まず重み ${suggest} を1にしてみよう）` : '（組み合わせを調整しよう）'}`;
             } else if (diff < 0) {
                 hint = `<strong>${Math.abs(diff)}</strong> 大きいバナ！余計な1を0へ戻そう！`;
@@ -90,22 +110,31 @@ function renderBits() {
         exEl.innerHTML = `<div class="expr-eq">${terms} = <strong>${cur}</strong></div><div class="expr-hint">${hint}</div>`;
     }
     const wrap = document.getElementById('s1-bits'); if (!wrap) return;
-    wrap.innerHTML = bits.map((b, i) => `<button type="button" class="bit-btn ${b ? 'on' : ''}" onclick="flipBit(${i})"><span>重み ${WEIGHTS[i]}</span><strong>${b}</strong></button>`).join('');
+    wrap.classList.toggle('is-8bit', randModeBits === 8);
+    wrap.innerHTML = bits.map((b, i) => `<button type="button" class="bit-btn ${b ? 'on' : ''}" onclick="flipBit(${i})"><span>重み ${ws[i]}</span><strong>${b}</strong></button>`).join('');
 }
 
 function flipBit(i) {
-    if (tIdx >= TARGETS.length) return;
+    if (randTargetVal === null && tIdx >= TARGETS.length) return;
+    const ws = activeWeights();
     bits[i] = bits[i] ? 0 : 1;
     moves++;
     sound.playClick();
-    const cur = bits.reduce((a, b, idx) => a + b * WEIGHTS[idx], 0);
-    if (cur === TARGETS[tIdx]) {
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 0);
+    const cur = bits.reduce((a, b, idx) => a + b * (ws[idx] || 0), 0);
+    if (randTargetVal !== null) {
+        if (cur === randTargetVal) {
+            sound.playSuccess();
+            document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `🎉 ランダム${randModeBits}bit（${randTargetVal}）クリア！もう1問おかわりしてみようバナ！`);
+            randTargetVal = null;
+        }
+    } else if (cur === TARGETS[tIdx]) {
         sound.playSuccess();
         keys++;
         tIdx++;
         bits = [0, 0, 0, 0];
         const b1 = document.getElementById('badge-s1');
-        if (b1) { b1.textContent = `鍵 ${keys}/3`; if (keys === 3) { b1.classList.add('ok'); clearedStages[1] = true; } }
+        if (b1) { b1.textContent = `鍵 ${keys}/3`; if (keys === 3) { b1.classList.add('ok'); clearedStages[1] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 1); } }
         document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = keys < 3 ? `🔑 換石成功！次の目標は ${TARGETS[tIdx]} バナ！` : '🎉 全3つの鍵GET！出口扉が開放されたバナ！');
     }
     renderBits(); drawMaze(); updateHud();
@@ -114,6 +143,7 @@ function flipBit(i) {
 function toggleSw(k) {
     sw[k] = sw[k] ? 0 : 1;
     sound.playClick();
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 0);
     renderGate();
 }
 
@@ -181,6 +211,7 @@ function renderGate() {
     if (y === 1) {
         sound.playSuccess();
         clearedStages[2] = true;
+        if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 1);
         const b2 = document.getElementById('badge-s2');
         if (b2) { b2.textContent = '点灯 ✓'; b2.classList.add('ok'); }
         updateHud();
@@ -225,7 +256,31 @@ function renderShiftLab() {
         </div>`;
 }
 
+function flipQuadBit(i) {
+    quadBits[i] = quadBits[i] ? 0 : 1;
+    sound.playClick();
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 0);
+    renderQuadBoard();
+}
+function renderQuadBoard() {
+    const el = document.getElementById('s3-quad-board'); if (!el) return;
+    const binStr = quadBits.join('');
+    const unsignedVal = parseInt(binStr, 2);
+    const hexStr = unsignedVal.toString(16).toUpperCase().padStart(2, '0');
+    const signedVal = unsignedVal >= 128 ? unsignedVal - 256 : unsignedVal;
+    const ws = [128, 64, 32, 16, 8, 4, 2, 1];
+    el.innerHTML = `<div class="lab-mini-title">🎛️ 2進・10進・16進・2の補数 4同時変換ボード（8石を押してみよう！）</div>
+        <div class="quad-bits">${quadBits.map((b, i) => `<button type="button" class="quad-bit ${b ? 'on' : ''} ${i === 0 ? 'sign' : ''}" onclick="flipQuadBit(${i})"><span>${i === 0 ? '符号' : ws[i]}</span><strong>${b}</strong></button>`).join('')}</div>
+        <div class="quad-outs">
+            <div class="quad-out"><span>2進(8bit)</span><strong>${binStr.slice(0, 4)} ${binStr.slice(4)}</strong></div>
+            <div class="quad-out"><span>符号なし10進</span><strong>${unsignedVal}</strong></div>
+            <div class="quad-out"><span>16進(2桁)</span><strong>0x${hexStr}</strong></div>
+            <div class="quad-out"><span>符号付(2の補数)</span><strong>${signedVal >= 0 ? '+' + signedVal : signedVal}</strong></div>
+        </div>`;
+}
+
 function renderS3() {
+    renderQuadBoard();
     renderCompLab();
     renderShiftLab();
     const w = document.getElementById('s3-checks'); if (!w) return;
@@ -247,7 +302,7 @@ function chkS3(id, ok, btn) {
         2: ok ? '⭕ 正解！全桁が左に1つずれて重みが2倍になるから値も2倍になるよ（右シフトは÷2）！' : '❌ 逆だよ！半分になるのは「右」に1ビットシフトしたときだよ。'
     };
     if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
-    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 1); const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
@@ -359,6 +414,7 @@ function answerQuiz(qi, oi, btn) {
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
+    if (window.LegoDeepLearn) LegoDeepLearn.onAnswer(qi, oi === q.ans);
     updateHud();
 }
 function toggleAnat(qi) {
@@ -377,3 +433,61 @@ function showClear() {
 }
 
 prepareQuiz(); renderQuiz(); renderBits(); renderGate(); renderS3(); drawMaze(); updateHud();
+if (window.LegoDeepLearn) {
+    LegoDeepLearn.init({
+        charName: 'ボクバナナ',
+        sound,
+        stageTodos: {
+            1: ['石ブロックを1回換石', '鍵を3つ集める'],
+            2: ['スイッチを切替', '出力 Y=1 を点灯'],
+            3: ['4同時ボードを操作', '確認2問を正解']
+        },
+        hintsByTitle: {
+            'Q1. 2進数から10進数への変換': '1が立っている桁の重み（8・2・1）だけを足し算しよう！',
+            'Q2. 基本論理ゲートの真理値': 'AとBが「同じ値(1,1)」のときに0になる特別なゲートに注目！',
+            'Q3. 複合論理回路の判定（2025プレ共テ模試型）': '満席フラグD=1のとき入店NGにするには NOT D が必要！',
+            'Q4. 2の補数による負の数表現': '「全ビット反転（1の補数）」したあとに忘れず「+1」するよ！',
+            'Q5. 左ビットシフトの計算': '左に1bitずれるごとに2倍！2bitなら何倍？',
+            'Q6. 4ビットと16進数の対応': '10=A, 11=B, 12=C, 13=D, 14=E, 15=F を順番に指で数えよう！'
+        },
+        analogyByTitle: {
+            'Q1. 2進数から10進数への変換': { story: '8円・4円・2円・1円の特別なコインをON/OFFして合計金額を作るイメージバナ！', trap: '重み2と重み4を数え飛ばすミスが多いよ！' },
+            'Q2. 基本論理ゲートの真理値': { story: 'XORは「2人とも同じ服かぶったらNG(0)、違う服ならOK(1)」のルール！', trap: 'ORも両方1なら1を出すからXORと混同しないこと！' },
+            'Q3. 複合論理回路の判定（2025プレ共テ模試型）': { story: 'お店の入店条件：「準備OK」と「店員あり」が両方そろって、さらに「満席じゃない」！', trap: '満席フラグは1が満席だから必ずNOTでひっくり返すよ！' },
+            'Q4. 2の補数による負の数表現': { story: '反対側にひっくり返したあと、もう1歩だけ前に進むのが2の補数バナ！', trap: '反転しただけの1の補数を選んでしまうのが超定番ミス！' },
+            'Q5. 左ビットシフトの計算': { story: '10進で1桁左にずらすと10倍になるのと同じで、2進なら1桁ごとに2倍になるよ！', trap: '左2bitを「×2」ではなく「×2×2=×4」で計算しよう！' },
+            'Q6. 4ビットと16進数の対応': { story: '9の次に10と書くと2桁になっちゃうからA〜Fのあだ名で1桁にまとめたんだ！', trap: '14をF(15)やD(13)と1つずらしがち。10=Aから順に確認！' }
+        },
+        weapons: [
+            { title: '4bit重み変換', formula: '8 | 4 | 2 | 1', tip: '1が立っている桁の重みだけ足す！10〜15はA〜F。' },
+            { title: '複合論理回路', formula: 'AND / OR / NOT / XOR', tip: 'フラグの意味（1が満席など）を先に確認してから式へ！' },
+            { title: '2の補数＆シフト', formula: '反転+1 ／ ≪n＝×2^n', tip: '反転止めは1の補数！+1を忘れず左1bitは2倍。' }
+        ],
+        okawariGen() {
+            const pick = Math.floor(Math.random() * 3);
+            if (pick === 0) {
+                const v = 1 + Math.floor(Math.random() * 15);
+                const bin = v.toString(2).padStart(4, '0');
+                const set = new Set([String(v)]);
+                [v + 1, v - 1, v + 2, v - 2, v ^ 4, v ^ 2].forEach(x => { if (x >= 0 && x <= 15) set.add(String(x)); });
+                const opts = Array.from(set).slice(0, 4).sort(() => Math.random() - 0.5);
+                return { qHtml: `2進数 <code>${bin}</code>（重み 8|4|2|1）を10進数で表すと？`, opts, ansIdx: opts.indexOf(String(v)), exp: `${bin} = <strong>${v}</strong> だよ！` };
+            }
+            if (pick === 1) {
+                const v = 2 + Math.floor(Math.random() * 20);
+                const ans = (256 - v).toString(2).padStart(8, '0');
+                const inv = (255 - v).toString(2).padStart(8, '0');
+                const sm = (128 + v).toString(2).padStart(8, '0');
+                const p1 = (256 - v + 1).toString(2).padStart(8, '0');
+                const opts = Array.from(new Set([ans, inv, sm, p1, (254 - v).toString(2).padStart(8, '0')])).slice(0, 4).sort(() => Math.random() - 0.5);
+                return { qHtml: `8bitの <strong>+${v}</strong>（<code>${v.toString(2).padStart(8, '0')}</code>）の「2の補数（−${v}）」は？`, opts, ansIdx: opts.indexOf(ans), exp: `反転 <code>${inv}</code> に +1 して <strong><code>${ans}</code></strong>！` };
+            }
+            const base = 1 + Math.floor(Math.random() * 7);
+            const sh = Math.random() < 0.5 ? 1 : 2;
+            const ansN = base * Math.pow(2, sh);
+            const ans = String(ansN);
+            const opts = Array.from(new Set([ans, String(base + sh), String(base * 2), String(base * 3), String(base * 4), String(base * 8), String(ansN + 2), String(ansN + 4)])).slice(0, 4).sort(() => Math.random() - 0.5);
+            return { qHtml: `符号なし2進数で10進の <strong>${base}</strong> を左に <strong>${sh} bitシフト</strong> すると？`, opts, ansIdx: opts.indexOf(ans), exp: `${base} × 2^${sh} = <strong>${ans}</strong> だよ！` };
+        }
+    });
+}

@@ -126,3 +126,16 @@ h2 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.25rem); color: var(--gold); }
 .anat-row.ok { background: rgba(16, 185, 129, 0.15); border-left: 3px solid #34D399; color: #ECFDF5; }
 .anat-row.ng { background: rgba(244, 63, 94, 0.13); border-left: 3px solid #FB7185; color: #FFE4E6; }
 @media (max-width: 560px) { .lab-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+/* === v3.0 個別神ギミック === */
+.bit-blocks.is-8bit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.quad-bits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 6px 0; }
+.quad-bit { border: 1.5px solid #475569; background: #1E293B; color: #CBD5E1; border-radius: 7px; padding: 5px 2px; cursor: pointer; font-family: "JetBrains Mono", Consolas, monospace; display: flex; flex-direction: column; align-items: center; }
+.quad-bit span { font-size: 0.6rem; opacity: 0.85; }
+.quad-bit strong { font-size: 0.92rem; }
+.quad-bit.on { background: #854D0E; border-color: #FACC15; color: #FEF08A; }
+.quad-bit.sign.on { background: #7F1D1D; border-color: #FB7185; color: #FFE4E6; }
+.quad-outs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.quad-out { background: rgba(2, 6, 23, 0.65); border: 1px solid #334155; border-radius: 8px; padding: 5px; }
+.quad-out span { display: block; font-size: 0.66rem; color: #94A3B8; }
+.quad-out strong { font-size: 0.86rem; color: #7DD3FC; font-family: "JetBrains Mono", Consolas, monospace; }
+@media (max-width: 560px) { .quad-bits { grid-template-columns: repeat(4, minmax(0, 1fr)); } .quad-outs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

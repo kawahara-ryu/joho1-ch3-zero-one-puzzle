@@ -6,6 +6,7 @@
     <title>0と1の換石パズル 〜ボクバナナのビット迷宮と情報偏差値〜</title>
     <link rel="stylesheet" href="./lego-base.css">
     <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./lego-deep-learn.css">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -54,6 +55,10 @@
                     <div class="target-strip" id="s1-target">目標の10進数：<strong>13</strong>（現在値：<span id="s1-cur">0</span>）</div>
                     <div class="zo-expr-box" id="s1-expr"></div>
                     <div class="bit-blocks" id="s1-bits"></div>
+                    <div class="lab-pills" style="margin-top:6px;">
+                        <button type="button" id="btn-s1-rand4" class="lab-act-btn" onclick="startRandomBit(4)">🔀 ランダムおかわり (4bit)</button>
+                        <button type="button" id="btn-s1-rand8" class="lab-act-btn" onclick="startRandomBit(8)">🔥 ランダムおかわり (8bit)</button>
+                    </div>
                     <div class="zo-mutter mini" id="s1-msg">4つの石ブロックをクリックして「0⇔1」換石し、目標の10進数をピッタリ作ろうバナ！</div>
                     <div class="stage-footer">
                         <button type="button" class="zo-btn primary" onclick="switchStage(2)">次へ：S2 複合論理回路 ▶</button>
@@ -97,6 +102,7 @@
                     <div class="comp-box">
                         <div>元の数（+5）：<code>0000 0101</code> → 全ビット反転：<code>1111 1010</code> → <strong>+1</strong>：<code>1111 1011</code>（-5）</div>
                     </div>
+                    <div class="mini-lab-card" id="s3-quad-board" style="margin:8px 0;"></div>
                     <div class="lab-grid-2">
                         <div class="mini-lab-card" id="s3-comp-lab"></div>
                         <div class="mini-lab-card" id="s3-shift-lab"></div>
@@ -150,6 +156,7 @@
     <script src="./lego-pixel-world.js"></script>
     <script src="./lego-calc.js"></script>
     <script src="./lego-ninjutsu.js"></script>
+    <script src="./lego-deep-learn.js"></script>
     <script src="./main.js"></script>
     <script src="./lego-review.js"></script>
 </body>
