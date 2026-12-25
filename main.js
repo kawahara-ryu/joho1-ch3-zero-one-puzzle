@@ -320,7 +320,17 @@ const quizDataRaw = [
     {
         title: 'Q1. 2進数から10進数への変換',
         text: '図の2進数 <code>1011</code> を10進数で表した値はどれか。',
-        svg: '<svg viewBox="0 0 380 86" width="100%" style="max-width:380px;"><rect x="34" y="10" width="72" height="24" rx="5" fill="#1E3A8A" stroke="#38BDF8"/><rect x="114" y="10" width="72" height="24" rx="5" fill="#1E3A8A" stroke="#38BDF8"/><rect x="194" y="10" width="72" height="24" rx="5" fill="#1E3A8A" stroke="#38BDF8"/><rect x="274" y="10" width="72" height="24" rx="5" fill="#1E3A8A" stroke="#38BDF8"/><text x="70" y="26" fill="#BAE6FD" font-size="11" font-family="Consolas" text-anchor="middle">重み 8</text><text x="150" y="26" fill="#BAE6FD" font-size="11" font-family="Consolas" text-anchor="middle">重み 4</text><text x="230" y="26" fill="#BAE6FD" font-size="11" font-family="Consolas" text-anchor="middle">重み 2</text><text x="310" y="26" fill="#BAE6FD" font-size="11" font-family="Consolas" text-anchor="middle">重み 1</text><rect x="34" y="42" width="72" height="32" rx="6" fill="#854D0E" stroke="#FACC15" stroke-width="2"/><rect x="114" y="42" width="72" height="32" rx="6" fill="#1E293B" stroke="#475569" stroke-width="2"/><rect x="194" y="42" width="72" height="32" rx="6" fill="#854D0E" stroke="#FACC15" stroke-width="2"/><rect x="274" y="42" width="72" height="32" rx="6" fill="#854D0E" stroke="#FACC15" stroke-width="2"/><text x="70" y="64" fill="#FEF08A" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">1</text><text x="150" y="64" fill="#94A3B8" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">0</text><text x="230" y="64" fill="#FEF08A" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">1</text><text x="310" y="64" fill="#FEF08A" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">1</text></svg>',
+        guideHint: 'ビットが「1」になっている桁の重み（8, 2, 1）だけを全部足し算してみよう！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表1：2進数 <code>1011</code> の重み付け展開表</div>
+        <table class="mock-tbl">
+            <thead><tr><th>桁の重み</th><th>2³ ＝ 8</th><th>2² ＝ 4</th><th>2¹ ＝ 2</th><th>2⁰ ＝ 1</th><th>合計（10進）</th></tr></thead>
+            <tbody>
+                <tr><th>ビット</th><td class="ok-mark"><strong>1</strong></td><td>0</td><td class="ok-mark"><strong>1</strong></td><td class="ok-mark"><strong>1</strong></td><td rowspan="2" class="q-blank" data-reveal="11">［ ？ ］</td></tr>
+                <tr><th>加算する値</th><td>8</td><td>0</td><td>2</td><td>1</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['9', '11', '13', '14'],
         ans: 1, exp: '8 + 0 + 2 + 1 = 11 です。右下の「忍術公式 → 01 2進数」でも即検算できます。',
         elimReasons: { '9': '8+1であり、重み2のビットを見落としています。', '13': '8+4+1であり、重み4と2を取り違えています。', '14': '8+4+2であり、重み1のビットがずれています。' }
@@ -328,7 +338,39 @@ const quizDataRaw = [
     {
         title: 'Q2. 基本論理ゲートの真理値',
         text: '図のように入力が <code>A=1, B=1</code> のとき、出力が <code>0</code> になるゲートはどれか。',
-        svg: '<svg viewBox="0 0 380 86" width="100%" style="max-width:380px;"><line x1="78" y1="28" x2="148" y2="36" stroke="#FACC15" stroke-width="2.5"/><line x1="78" y1="60" x2="148" y2="52" stroke="#FACC15" stroke-width="2.5"/><line x1="234" y1="44" x2="294" y2="44" stroke="#94A3B8" stroke-width="2.5"/><rect x="24" y="14" width="56" height="26" rx="5" fill="#854D0E" stroke="#FACC15"/><text x="52" y="31" fill="#FEF08A" font-size="11" font-family="Consolas" text-anchor="middle">A = 1</text><rect x="24" y="46" width="56" height="26" rx="5" fill="#854D0E" stroke="#FACC15"/><text x="52" y="63" fill="#FEF08A" font-size="11" font-family="Consolas" text-anchor="middle">B = 1</text><rect x="148" y="18" width="86" height="52" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5"/><text x="191" y="48" fill="#7DD3FC" font-size="14" font-weight="bold" text-anchor="middle">？ ゲート</text><circle cx="318" cy="44" r="22" fill="#0F172A" stroke="#FB7185" stroke-width="2.5"/><text x="318" y="49" fill="#FDA4AF" font-size="13" font-weight="bold" font-family="Consolas" text-anchor="middle">OUT=0</text></svg>',
+        guideHint: '「入力が両方1のときだけ0（同じ入力なら0、異なれば1）」になるゲート名を選ぼう！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図2：論理ゲートと 表2：真理値比較（入力 A=1, B=1）</div>
+        <div class="mock-vis-dual">
+            <div class="mock-vis-svg-box">
+                <svg viewBox="0 0 320 120" role="img" aria-label="入力A=1, B=1で出力0の論理ゲート">
+                    <rect x="0" y="0" width="320" height="120" rx="6" fill="#0B152B"/>
+                    <rect x="16" y="24" width="60" height="28" rx="6" fill="#78350F" stroke="#FACC15" stroke-width="1.8"/>
+                    <text x="46" y="42" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">A = 1</text>
+                    <rect x="16" y="68" width="60" height="28" rx="6" fill="#78350F" stroke="#FACC15" stroke-width="1.8"/>
+                    <text x="46" y="86" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">B = 1</text>
+                    <line x1="76" y1="38" x2="122" y2="50" stroke="#FACC15" stroke-width="2.5"/>
+                    <line x1="76" y1="82" x2="122" y2="70" stroke="#FACC15" stroke-width="2.5"/>
+                    <rect x="122" y="34" width="88" height="52" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="2.2"/>
+                    <text x="166" y="65" fill="#7DD3FC" font-size="15" font-weight="bold" text-anchor="middle">？ ゲート</text>
+                    <line x1="210" y1="60" x2="244" y2="60" stroke="#FB7185" stroke-width="2.5"/>
+                    <circle cx="272" cy="60" r="24" fill="#2A1215" stroke="#FB7185" stroke-width="2.2"/>
+                    <text x="272" y="65" fill="#FDA4AF" font-size="12.5" font-weight="bold" text-anchor="middle">OUT=0</text>
+                </svg>
+            </div>
+            <div class="mock-tbl-box">
+                <div class="mock-tbl-head">表2：A=1, B=1 のとき</div>
+                <table class="mock-tbl">
+                    <thead><tr><th>ゲート</th><th>出力</th></tr></thead>
+                    <tbody>
+                        <tr><td>AND（両方1）</td><td>1</td></tr>
+                        <tr><td>OR（片方以上1）</td><td>1</td></tr>
+                        <tr><td>同じなら0・違えば1</td><td class="q-blank" data-reveal="XOR">［ ？ ］</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>`,
         opts: ['AND ゲート', 'OR ゲート', 'XOR ゲート', 'BUF ゲート'],
         ans: 2, exp: 'XOR（排他的論理和）は「2つの入力が異なれば1、同じなら0」を出力します。',
         elimReasons: { 'AND ゲート': '両方1のときANDは1を出力します。', 'OR ゲート': 'どちらか1のときORは1を出力します。', 'BUF ゲート': '入力をそのまま通すため1になります。' }
@@ -336,23 +378,83 @@ const quizDataRaw = [
     {
         title: 'Q3. 複合論理回路の判定（2025プレ共テ模試型）',
         text: '図のように <code>A=営業準備</code>、<code>B=店員あり</code>、<code>D=満席</code>（空席なら0）のとき、入店OKを表す式はどれか。',
-        svg: '<svg viewBox="0 0 400 96" width="100%" style="max-width:400px;"><line x1="76" y1="22" x2="146" y2="26" stroke="#38BDF8" stroke-width="2"/><line x1="76" y1="48" x2="146" y2="42" stroke="#38BDF8" stroke-width="2"/><line x1="76" y1="76" x2="146" y2="76" stroke="#FB7185" stroke-width="2"/><line x1="224" y1="34" x2="278" y2="44" stroke="#FACC15" stroke-width="2"/><line x1="224" y1="76" x2="278" y2="62" stroke="#FACC15" stroke-width="2"/><line x1="336" y1="53" x2="362" y2="53" stroke="#34D399" stroke-width="2.5"/><rect x="10" y="10" width="66" height="22" rx="4" fill="#0F172A" stroke="#38BDF8"/><text x="43" y="25" fill="#E0F2FE" font-size="9.5" text-anchor="middle">A 営業準備</text><rect x="10" y="37" width="66" height="22" rx="4" fill="#0F172A" stroke="#38BDF8"/><text x="43" y="52" fill="#E0F2FE" font-size="9.5" text-anchor="middle">B 店員あり</text><rect x="10" y="65" width="66" height="22" rx="4" fill="#0F172A" stroke="#FB7185"/><text x="43" y="80" fill="#FFE4E6" font-size="9.5" text-anchor="middle">D 満席=1</text><rect x="146" y="16" width="78" height="36" rx="7" fill="#1E293B" stroke="#38BDF8"/><text x="185" y="38" fill="#FEF08A" font-size="10" font-weight="bold" text-anchor="middle">営業中?</text><rect x="146" y="60" width="78" height="30" rx="7" fill="#1E293B" stroke="#FB7185"/><text x="185" y="79" fill="#FDA4AF" font-size="10" font-weight="bold" text-anchor="middle">空席あり?</text><rect x="278" y="32" width="58" height="42" rx="8" fill="#1E293B" stroke="#FACC15"/><text x="307" y="57" fill="#FEF08A" font-size="10.5" font-weight="bold" text-anchor="middle">結合</text><text x="378" y="57" fill="#6EE7B7" font-size="11" font-weight="bold" text-anchor="middle">OK</text></svg>',
+        guideHint: '「満席(D=1)」のときは入店NGにしたい！Dを反転させる論理演算子（NOT）が入っている式を探そう。',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図3：入店OK判定の複合論理回路（A=準備, B=店員, D=満席）</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 132" role="img" aria-label="営業中かつ空席ありの複合論理回路">
+                <rect x="0" y="0" width="560" height="132" rx="6" fill="#0B152B"/>
+                <rect x="18" y="16" width="110" height="28" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+                <text x="73" y="34" fill="#E0F2FE" font-size="11" font-weight="bold" text-anchor="middle">A：営業準備=1</text>
+                <rect x="18" y="52" width="110" height="28" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+                <text x="73" y="70" fill="#E0F2FE" font-size="11" font-weight="bold" text-anchor="middle">B：店員あり=1</text>
+                <rect x="18" y="90" width="110" height="28" rx="5" fill="#0F172A" stroke="#FB7185" stroke-width="1.6"/>
+                <text x="73" y="108" fill="#FFE4E6" font-size="11" font-weight="bold" text-anchor="middle">D：満席=1</text>
+                <line x1="128" y1="30" x2="188" y2="40" stroke="#38BDF8" stroke-width="2"/>
+                <line x1="128" y1="66" x2="188" y2="56" stroke="#38BDF8" stroke-width="2"/>
+                <rect x="188" y="24" width="112" height="46" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+                <text x="244" y="45" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">営業中判定</text>
+                <text x="244" y="61" fill="#93C5FD" font-size="9.5" text-anchor="middle">両方そろうと1</text>
+                <line x1="128" y1="104" x2="188" y2="104" stroke="#FB7185" stroke-width="2"/>
+                <rect x="188" y="84" width="112" height="36" rx="8" fill="#1E293B" stroke="#FB7185" stroke-width="2"/>
+                <text x="244" y="106" fill="#FDA4AF" font-size="11" font-weight="bold" text-anchor="middle">空席あり (反転?)</text>
+                <line x1="300" y1="47" x2="366" y2="62" stroke="#FACC15" stroke-width="2.2"/>
+                <line x1="300" y1="102" x2="366" y2="80" stroke="#FACC15" stroke-width="2.2"/>
+                <rect x="366" y="44" width="96" height="54" rx="10" fill="#1E293B" stroke="#FACC15" stroke-width="2"/>
+                <text x="414" y="68" fill="#FEF08A" font-size="11.5" font-weight="bold" text-anchor="middle">最終判定</text>
+                <text x="414" y="86" fill="#CBD5E1" font-size="9.5" text-anchor="middle">どちらも必要</text>
+                <line x1="462" y1="71" x2="492" y2="71" stroke="#34D399" stroke-width="2.5"/>
+                <circle cx="518" cy="71" r="24" fill="#064E3B" stroke="#34D399" stroke-width="2"/>
+                <text x="518" y="76" fill="#DCFCE7" font-size="11.5" font-weight="bold" text-anchor="middle">入店OK</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['(A OR B) AND D', 'A AND B AND (NOT D)', 'A AND (NOT B) AND D', '(NOT A) OR (NOT B)'],
         ans: 1, exp: '営業中（A AND B）かつ空席あり（NOT D）の両方を満たすとき入店OKになります。',
         elimReasons: { '(A OR B) AND D': '満席(D=1)のときに入店OKになってしまいます。', 'A AND (NOT B) AND D': '店員不在かつ満席という逆の条件です。', '(NOT A) OR (NOT B)': '準備未完了または店員不在の条件です。' }
     },
     {
         title: 'Q4. 2の補数による負の数表現',
+        conceptCard: {"img": "./card_overflow_round.svg", "title": "🧮 1コマ図解：桁あふれ（オーバーフロー）に要注意！", "caption": "箱のビット数に入りきらない先頭の「1」はこぼれ落ちてしまうよ！"},
         text: '図の8ビット2進数 <code>00000101</code> (+5) の2の補数（-5）はどれか。',
-        svg: '<svg viewBox="0 0 380 78" width="100%" style="max-width:380px;"><rect x="16" y="20" width="112" height="38" rx="7" fill="#1E293B" stroke="#FDBA74" stroke-width="2"/><text x="72" y="35" fill="#FDBA74" font-size="9.5" text-anchor="middle">元の数 (+5)</text><text x="72" y="50" fill="#FFF" font-size="11" font-family="Consolas" text-anchor="middle">0000 0101</text><text x="142" y="43" fill="#FACC15" font-size="13" text-anchor="middle">→</text><rect x="156" y="20" width="90" height="38" rx="7" fill="#312E81" stroke="#A78BFA" stroke-width="2"/><text x="201" y="43" fill="#EDE9FE" font-size="10.5" font-weight="bold" text-anchor="middle">手順1：？</text><text x="260" y="43" fill="#FACC15" font-size="13" text-anchor="middle">→</text><rect x="274" y="20" width="90" height="38" rx="7" fill="#7C2D12" stroke="#FB923C" stroke-width="2"/><text x="319" y="43" fill="#FFEDD5" font-size="10.5" font-weight="bold" text-anchor="middle">手順2：？</text></svg>',
+        guideHint: '手順1の「全ビット反転」だけで止めないように注意！最後に +1 を足した結果が答えだよ。',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表4：8bit「2の補数」作成の2ステップ手順（+5 → -5）</div>
+        <table class="mock-tbl">
+            <thead><tr><th>手順</th><th>操作内容</th><th>8bit 2進数列</th></tr></thead>
+            <tbody>
+                <tr><td>元データ</td><td>+5 を8bitで表す</td><td><code>0000 0101</code></td></tr>
+                <tr><td><strong>手順1</strong></td><td>0と1をすべて反転（1の補数）</td><td class="q-blank" data-reveal="1111 1010">［ ？ ］</td></tr>
+                <tr><td><strong>手順2</strong></td><td>さらに <strong>+1</strong> を加算（2の補数）</td><td class="q-blank" data-reveal="1111 1011">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['11111010', '11111011', '10000101', '00001010'],
         ans: 1, exp: '全ビット反転すると 11111010（1の補数）、さらに +1 すると 11111011（2の補数）になります。',
         elimReasons: { '11111010': '反転しただけの1の補数で、+1が抜けています。', '10000101': '最上位ビットを変えただけの符号付き絶対値表現です。', '00001010': '左に1ビットシフトした +10 です。' }
     },
     {
         title: 'Q5. 左ビットシフトの計算',
+        conceptCard: {"img": "./card_bit_tone.jpg", "title": "🍌 1コマ図解：ビットシフトで重みが倍々ジャンプ！", "caption": "左へ1bitずらすと×2倍、2bitずらすと×4倍！下のスイッチをポチポチ試してみよう。"},
+        miniLab: {"type": "binary-shift"},
         text: '図のように <code>0011</code>（10進の3）を左へ2ビットシフトすると10進数でいくつになるか。',
-        svg: '<svg viewBox="0 0 380 76" width="100%" style="max-width:380px;"><text x="90" y="22" fill="#BAE6FD" font-size="10" text-anchor="middle">シフト前（10進: 3）</text><rect x="26" y="28" width="128" height="32" rx="6" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/><text x="90" y="49" fill="#FEF08A" font-size="15" font-family="Consolas" text-anchor="middle">0 0 1 1</text><text x="190" y="48" fill="#6EE7B7" font-size="11" font-weight="bold" text-anchor="middle">左2bit ≪</text><text x="290" y="22" fill="#6EE7B7" font-size="10" text-anchor="middle">シフト後（10進: ?）</text><rect x="226" y="28" width="128" height="32" rx="6" fill="#064E3B" stroke="#34D399" stroke-width="2"/><text x="290" y="49" fill="#ECFDF5" font-size="15" font-family="Consolas" text-anchor="middle">1 1 0 0</text></svg>',
+        guideHint: 'シフト後の「1100」を重み 8・4・2・1 で足し算しても、3 × 4 で計算しても同じ値になるよ！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図5：左2ビットシフトによる重みの変化（<code>0011</code> ≪ 2）</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 116" role="img" aria-label="0011を左へ2ビットシフトして1100になる図">
+                <rect x="0" y="0" width="560" height="116" rx="6" fill="#0B152B"/>
+                <text x="120" y="22" fill="#BAE6FD" font-size="11" font-weight="bold" text-anchor="middle">シフト前（重み 8|4|2|1）＝ 3</text>
+                <rect x="34" y="32" width="172" height="44" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+                <text x="120" y="61" fill="#FEF08A" font-size="22" font-family="Consolas" font-weight="bold" letter-spacing="12" text-anchor="middle">0011</text>
+                <text x="280" y="59" fill="#6EE7B7" font-size="14" font-weight="bold" text-anchor="middle">左2bit ≪（×4）</text>
+                <text x="440" y="22" fill="#86EFAC" font-size="11" font-weight="bold" text-anchor="middle">シフト後（重み 8|4|2|1）＝ ？</text>
+                <rect x="354" y="32" width="172" height="44" rx="7" fill="#064E3B" stroke="#34D399" stroke-width="2"/>
+                <text x="440" y="61" fill="#ECFDF5" font-size="22" font-family="Consolas" font-weight="bold" letter-spacing="12" text-anchor="middle">1100</text>
+                <text x="280" y="100" fill="#CBD5E1" font-size="10.5" text-anchor="middle">左1bitシフトで2倍、左2bitシフトで 2²＝4倍（空いた右端には 0 が入る）</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['6', '9', '12', '15'],
         ans: 2, exp: '左へ1bitで2倍、2bitで4倍になります。3 × 4 = 12（1100）です。',
         elimReasons: { '6': '左へ1ビットシフトした2倍の値です。', '9': '2の2乗は4倍であり、3倍ではありません。', '15': '1111（8+4+2+1）の値です。' }
@@ -360,7 +462,16 @@ const quizDataRaw = [
     {
         title: 'Q6. 4ビットと16進数の対応',
         text: '図の2進数 <code>1110</code> を16進数1桁で表したものはどれか。',
-        svg: '<svg viewBox="0 0 380 74" width="100%" style="max-width:380px;"><rect x="24" y="16" width="128" height="42" rx="8" fill="#1E293B" stroke="#C4B5FD" stroke-width="2"/><text x="88" y="32" fill="#C4B5FD" font-size="9.5" text-anchor="middle">2進数 (8|4|2|1)</text><text x="88" y="49" fill="#FFF" font-size="14" font-family="Consolas" text-anchor="middle">1 1 1 0</text><text x="190" y="42" fill="#FACC15" font-size="13" text-anchor="middle">＝ 14 ＝</text><rect x="234" y="16" width="122" height="42" rx="8" fill="#3B0764" stroke="#E879F9" stroke-width="2"/><text x="295" y="32" fill="#F5D0FE" font-size="9.5" text-anchor="middle">16進数 (0〜9, A〜F)</text><text x="295" y="50" fill="#FEF08A" font-size="16" font-weight="bold" font-family="Consolas" text-anchor="middle">[ ? ]</text></svg>',
+        guideHint: 'まず 1110 を重み 8+4+2+0 で10進数に直し、10=A から順番に数えて確認しよう！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表6：2進数・10進数・16進数の対応早見表（10〜15）</div>
+        <table class="mock-tbl">
+            <thead><tr><th>10進数</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14（今回 1110）</th><th>15</th></tr></thead>
+            <tbody>
+                <tr><th>16進数</th><td>A</td><td>B</td><td>C</td><td>D</td><td class="q-blank" data-reveal="E">［ ？ ］</td><td>F</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['B', 'C', 'E', 'F'],
         ans: 2, exp: '10進数の10=A, 11=B, 12=C, 13=D, 14=E, 15=F です。',
         elimReasons: { 'B': 'Bは10進数の11（1011）です。', 'C': 'Cは10進数の12（1100）です。', 'F': 'Fは10進数の15（1111）です。' }
