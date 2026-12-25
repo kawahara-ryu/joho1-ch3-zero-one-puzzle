@@ -415,7 +415,7 @@ const quizDataRaw = [
     },
     {
         title: 'Q4. 2の補数による負の数表現',
-        conceptCard: {"img": "./card_overflow_round.svg", "title": "🧮 1コマ図解：桁あふれ（オーバーフロー）に要注意！", "caption": "箱のビット数に入りきらない先頭の「1」はこぼれ落ちてしまうよ！"},
+        conceptCard: {"img": "./card_overflow_round.jpg", "title": "🧮 1コマ図解：桁あふれ（オーバーフロー）に要注意！", "caption": "箱のビット数に入りきらない先頭の「1」はこぼれ落ちてしまうよ！"},
         text: '図の8ビット2進数 <code>00000101</code> (+5) の2の補数（-5）はどれか。',
         guideHint: '手順1の「全ビット反転」だけで止めないように注意！最後に +1 を足した結果が答えだよ。',
         svg: `<div class="mock-vis-wrap">
